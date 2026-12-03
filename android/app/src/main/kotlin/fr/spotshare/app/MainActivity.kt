@@ -1,4 +1,4 @@
-package com.example.spotshare
+package fr.spotshare.app
 
 import io.flutter.embedding.android.FlutterActivity
 
