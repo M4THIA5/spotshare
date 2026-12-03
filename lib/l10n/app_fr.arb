@@ -1,0 +1,19 @@
+{
+  "@@locale": "fr",
+  "loading": "Chargement…",
+  "@loading": { "description": "Libellé d'accessibilité de l'indicateur de chargement." },
+  "retry": "Réessayer",
+  "@retry": { "description": "Bouton pour relancer une action en erreur." },
+  "errorNetwork": "Hors connexion",
+  "@errorNetwork": { "description": "NetworkFailure : pas de réseau, timeout, 429." },
+  "errorNotFound": "Ce spot n'existe plus",
+  "@errorNotFound": { "description": "NotFoundFailure : document absent, 404." },
+  "errorPermission": "Action non autorisée",
+  "@errorPermission": { "description": "PermissionFailure : permission-denied, 401, 403." },
+  "errorAuth": "Échec de l'authentification",
+  "@errorAuth": { "description": "AuthFailure : message générique, affiné par code dans AU1." },
+  "errorValidation": "Données invalides",
+  "@errorValidation": { "description": "ValidationFailure : message générique (le détail s'affiche sous le champ)." },
+  "errorUnknown": "Une erreur est survenue",
+  "@errorUnknown": { "description": "UnknownFailure : toute autre erreur." }
+}

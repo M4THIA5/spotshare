@@ -1,0 +1,11 @@
+{
+  "@@locale": "en",
+  "loading": "Loading…",
+  "retry": "Retry",
+  "errorNetwork": "You're offline",
+  "errorNotFound": "This spot no longer exists",
+  "errorPermission": "Action not allowed",
+  "errorAuth": "Authentication failed",
+  "errorValidation": "Invalid data",
+  "errorUnknown": "Something went wrong"
+}
