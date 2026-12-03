@@ -232,7 +232,7 @@ Non modifiable. Suppression : auteur du commentaire, auteur du spot (modération
 
 | Écran | Requête | Index |
 |---|---|---|
-| Feed | `spots` orderBy `createdAt` desc, limit 10, `startAfterDocument` | auto |
+| Feed | `spots` orderBy `createdAt` desc, limit 10, `startAfter(createdAt du dernier spot)` (le domaine ne transporte pas de `DocumentSnapshot`) | auto |
 | Feed filtré | `spots` where `category ==` orderBy `createdAt` desc, limit 10 | composite #1 |
 | Carte (proximité) | `geoflutterfire_plus` : plages sur `geo.geohash` + filtre de distance client | auto |
 | Fiche lieu | `spots/{id}` (snapshots) | — |
