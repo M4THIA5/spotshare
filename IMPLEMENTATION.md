@@ -73,16 +73,17 @@ Tests : use cases, `AuthNotifier`, widget formulaire de connexion.
 
 | ID | Tâche | Dépend de | Réf. |
 |---|---|---|---|
-| FE1 | `SpotRepository` impl. (remote Firestore + cache `cached_spots`, repli hors-ligne) | S5, S9 | arch/offline ; BE §4.8 |
-| FE2 | `FeedNotifier` : pagination 10 par 10, filtre catégorie + tests | FE1 | arch/state-management, arch/flows |
+| FE1a | `SpotRepository` impl. — partie distante : `SpotRemoteDataSource` (Firestore), interface `SpotLocalDataSource`, `SpotRepositoryImpl` (lectures, repli hors-ligne, erreurs → `Failure`) + tests (sources mockées) | S9 | arch/offline ; BE §4.8 |
+| FE1b | `SpotRepository` impl. — cache local : `SpotLocalDataSource` sqflite (`cached_spots`, `feed_order`) + tests, `spotRepositoryProvider` | FE1a, S5, S7 | arch/offline, arch/state-management |
+| FE2 | `FeedNotifier` : pagination 10 par 10, filtre catégorie + tests | FE1b | arch/state-management, arch/flows |
 | FE3 | Feed vertical plein écran (`PageView.builder`), URLs Cloudinary transformées, précache image suivante | FE2 | arch/flows, arch/media |
 | FE4 | Carte du feed : auteur, note, nb commentaires, emplacements pour les boutons social (providers `family` isolés) | FE3 | arch/state-management |
-| FE5 | Index Firestore + requêtes geohash (`geoflutterfire_plus`) | FE1 | arch/map ; BE §4.9 |
+| FE5 | Index Firestore + requêtes geohash (`geoflutterfire_plus`) | FE1a | arch/map ; BE §4.9 |
 | FE6 | Vue carte : `flutter_map` + OSM, `geolocator`, rayon 1/5/20 km, clustering, aperçu → fiche (`Hero`) | FE5 | arch/map |
 
 Tests : `FeedNotifier`, repository (sources mockées), widget carte.
 
-- [ ] FE1 · [ ] FE2 · [ ] FE3 · [ ] FE4 · [ ] FE5 · [ ] FE6
+- [ ] FE1a · [ ] FE1b · [ ] FE2 · [ ] FE3 · [ ] FE4 · [ ] FE5 · [ ] FE6
 
 ---
 
@@ -90,7 +91,7 @@ Tests : `FeedNotifier`, repository (sources mockées), widget carte.
 
 | ID | Tâche | Dépend de | Réf. |
 |---|---|---|---|
-| SD1 | `GetSpotDetail` + `spotDetailProvider(id)` (moyenne calculée par le domaine) | FE1 | arch/state-management, ADR-0011 |
+| SD1 | `GetSpotDetail` + `spotDetailProvider(id)` (moyenne calculée par le domaine) | FE1b | arch/state-management, ADR-0011 |
 | SD2 | Page fiche lieu : infos, catégorie, adresse, tags, auteur ; mise en page 2 colonnes sur tablette | SD1 | arch/ui |
 | SD3 | Carrousel d'images (swipe) + plein écran `InteractiveViewer`, `Hero` depuis feed / carte | SD2 | arch/media |
 | SD4 | Liste des avis (notes + commentaires) | SD2, SO2 | BE §4.6, §4.7 |
@@ -148,7 +149,7 @@ Tests : notifiers favori / note, widget bouton favori, règles Firestore.
 | O3 | Déclencheurs : `connectivity_plus`, retour au premier plan, après chaque enfilage | O2 | arch/offline |
 | O4 | Capture photo hors-ligne (copie dans documents + `pending_media`) | O1, ED2 | arch/offline |
 | O5 | UI : bandeau hors-ligne, badge « en attente », écran des opérations échouées (réessayer / abandonner) | O1 | arch/offline |
-| O6 | Cache des profils auteurs (`cached_users`) et des images de couverture | FE1, S10 | arch/offline |
+| O6 | Cache des profils auteurs (`cached_users`) et des images de couverture | FE1b, S10 | arch/offline |
 
 Tests : `SyncService` (chaque type d'opération, échecs, rejeux), `SyncQueue`.
 
@@ -176,7 +177,7 @@ Aligné sur les jalons de `docs/team.md`. Le dépôt doit être complet **≥ 2 
 | Période | Tâches visées |
 |---|---|
 | 03 → 07/12 | Lot 0 complet, AU1, AU3 |
-| 08 → 14/12 | AU2, AU4, FE1–FE4, SD1–SD3, ED1–ED2, ED4, ED7, O1, SO1–SO3 (en ligne de bout en bout) |
+| 08 → 14/12 | AU2, AU4, FE1a–FE4, SD1–SD3, ED1–ED2, ED4, ED7, O1, SO1–SO3 (en ligne de bout en bout) |
 | 15 → 21/12 | O2–O6, FE5–FE6, ED3, ED5–ED6, SD4–SD5, SO4–SO6, AU5–AU7 |
 | 22 → 28/12 | F1–F5 |
 | 29/12 → 01/01 | F6, corrections, répétition de soutenance |
