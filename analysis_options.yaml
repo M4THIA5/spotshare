@@ -9,3 +9,5 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Généré par `flutter gen-l10n` (référence encore flutter_localizations).
+    - lib/l10n/app_localizations*.dart
