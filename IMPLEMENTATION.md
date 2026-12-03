@@ -47,7 +47,7 @@ Réparti entre les 3 membres pour équilibrer l'historique git.
 | S10 | `shared/user` : `UserProfile`, `UserPreferences`, DTO, mappers, `UserRepository` + tests | PE | arch/domain ; BE §4.3 |
 | S11 | `SyncOperation` (sealed, domaine) + interface `SyncQueue` | Lucas | arch/domain, arch/offline |
 
-- [ ] S1 · [ ] S2 · [ ] S3 · [ ] S4 · [ ] S5 · [ ] S6 · [ ] S7 · [ ] S8 · [ ] S9 · [ ] S10 · [ ] S11
+- [x] S1 · [ ] S2 · [ ] S3 · [ ] S4 · [ ] S5 · [ ] S6 · [ ] S7 · [ ] S8 · [ ] S9 · [ ] S10 · [ ] S11
 
 ---
 
