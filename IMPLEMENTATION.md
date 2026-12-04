@@ -4,7 +4,7 @@ Découpage du travail en **tâches de la taille d'une PR**. Chaque tâche = une 
 
 - Renvois : `arch/x` = `docs/architecture/x.md`, `team` = `docs/team.md`, `ADR-NNNN` = `docs/adr/NNNN-*.md`, `BE §n` = section de `docs/backend.md`.
 - Répartition (`docs/team.md`) : Mathias = feed + spot_detail, Lucas = spot_editor + offline, PE = auth + social.
-- Cocher la case quand la PR est mergée. Une tâche n'est terminée que si : `flutter analyze` propre, tests de la tâche écrits et verts, chaînes en ARB FR/EN, thème clair + sombre vérifié.
+- Une fois la tâche terminée, cocher sa case (`[ ] ID` → `[x] ID`) sur la ligne de cases en bas de la section de sa feature, via un commit dédié `docs(plan): check <ID>`. Une tâche n'est terminée que si : `flutter analyze` propre, tests de la tâche écrits et verts, chaînes en ARB FR/EN, thème clair + sombre vérifié.
 
 ## Graphe des dépendances
 
@@ -47,7 +47,7 @@ Réparti entre les 3 membres pour équilibrer l'historique git.
 | S10 | `shared/user` : `UserProfile`, `UserPreferences`, DTO, mappers, `UserRepository` + tests | PE | arch/domain ; BE §4.3 |
 | S11 | `SyncOperation` (sealed, domaine) + interface `SyncQueue` | Lucas | arch/domain, arch/offline |
 
-- [x] S1 · [x] S2 · [ ] S3 · [ ] S4 · [ ] S5 · [ ] S6 · [ ] S7 · [ ] S8 · [x] S9 · [ ] S10 · [x] S11
+- [x] S1 · [x] S2 · [x] S3 · [ ] S4 · [ ] S5 · [ ] S6 · [ ] S7 · [ ] S8 · [x] S9 · [ ] S10 · [x] S11
 
 ---
 

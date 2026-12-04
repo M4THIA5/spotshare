@@ -35,9 +35,10 @@ lib/
     api/api_client.dart        # client HTTP du Worker (ajoute l'ID token)
     database/local_database.dart       # ouverture sqflite + migrations
     network/connectivity_provider.dart
+    preferences/shared_preferences_provider.dart   # surchargé dans main
     l10n/                      # extension context.l10n, LocaleNotifier
     routing/app_router.dart    # go_router + redirections
-    theme/                     # AppTheme, Spacing, Breakpoints, ThemeExtensions
+    theme/                     # AppTheme, Spacing, Breakpoints, ThemeModeNotifier
     widgets/                   # ErrorView, LoadingView, composants partagés
   shared/                      # modèle métier partagé par plusieurs features
     spot/   domain/  data/  spot_providers.dart
