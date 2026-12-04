@@ -18,7 +18,10 @@ final class WatchNearbySpots {
     SearchRadius radius, {
     SpotCategory? category,
   }) {
-    final spots = _repository.watchNearbySpots(center, radius.kilometers);
+    final spots = _repository.watchNearbySpots(
+      center,
+      radius.kilometers.toDouble(),
+    );
     if (category == null) return spots;
     return spots.map(
       (list) => [
