@@ -91,12 +91,30 @@ final class SpotRepositoryImpl implements SpotRepository {
     });
   }
 
-  // Les méthodes suivantes relèvent d'autres tâches d'IMPLEMENTATION.md.
-
+  /// Pas de repli sur `cached_spots` : hors ligne, le cache intégré de
+  /// Firestore rejoue déjà les dernières réponses de ces requêtes.
   @override
-  Stream<List<Spot>> watchNearbySpots(GeoPosition center, double radiusKm) {
-    throw UnimplementedError('FE5 : requêtes geohash');
+  Stream<List<Spot>> watchNearbySpots(
+    GeoPosition center,
+    double radiusKm,
+  ) async* {
+    try {
+      final updates = _remote.watchNearby(
+        latitude: center.latitude,
+        longitude: center.longitude,
+        radiusKm: radiusKm,
+      );
+      await for (final dtos in updates) {
+        yield _toEntities(dtos);
+      }
+    } on FirebaseException catch (e) {
+      throw e.toFailure();
+    } on Exception {
+      throw const UnknownFailure();
+    }
   }
+
+  // Les méthodes suivantes relèvent d'autres tâches d'IMPLEMENTATION.md.
 
   @override
   Future<void> createSpot(SpotDraft draft) {

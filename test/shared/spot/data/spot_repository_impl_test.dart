@@ -229,4 +229,56 @@ void main() {
       expect(spots.map((s) => s.id), ['s3', 's1']);
     });
   });
+
+  group('watchNearbySpots', () {
+    const paris = (latitude: 48.8566, longitude: 2.3522);
+
+    void stubNearby(Stream<List<SpotDto>> updates) {
+      when(
+        () => remote.watchNearby(
+          latitude: paris.latitude,
+          longitude: paris.longitude,
+          radiusKm: 5,
+        ),
+      ).thenAnswer((_) => updates);
+    }
+
+    test('émet chaque mise à jour convertie en entités', () {
+      stubNearby(
+        Stream.fromIterable([
+          [_dto('s1')],
+          [_dto('s1'), _dto('s2')],
+        ]),
+      );
+
+      expect(
+        repository
+            .watchNearbySpots(paris, 5)
+            .map((spots) => [for (final s in spots) s.id]),
+        emitsInOrder([
+          ['s1'],
+          ['s1', 's2'],
+          emitsDone,
+        ]),
+      );
+    });
+
+    test('erreur Firestore convertie en Failure', () {
+      stubNearby(Stream.error(_firebaseError('permission-denied')));
+
+      expect(
+        repository.watchNearbySpots(paris, 5),
+        emitsError(const PermissionFailure()),
+      );
+    });
+
+    test('catégorie inconnue : UnknownFailure', () {
+      stubNearby(Stream.value([_dto('s1', category: 'museum')]));
+
+      expect(
+        repository.watchNearbySpots(paris, 5),
+        emitsError(const UnknownFailure()),
+      );
+    });
+  });
 }
