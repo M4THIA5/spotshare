@@ -8,7 +8,7 @@ Tout code doit pouvoir être **expliqué et modifié en soutenance** : simple, l
 
 | Fichier | Lire quand… |
 |---|---|
-| `IMPLEMENTATION.md` | Avant de démarrer une tâche : son ID, sa branche, ses dépendances, les fichiers de doc à lire ; cocher la tâche une fois la PR mergée. |
+| `IMPLEMENTATION.md` | Avant de démarrer une tâche : son ID, sa branche, ses dépendances, les fichiers de doc à lire. Une fois la tâche terminée, cocher sa case (`[ ] ID` → `[x] ID`) sur la ligne de cases en bas de la section de sa feature. |
 | `docs/architecture/<thème>.md` | Avant d'écrire du code Flutter, le fichier du thème touché : `stack` (packages autorisés), `layers` (couches, dépendances permises, arborescence), `domain` (entités, `Failure`), `state-management` (Riverpod), `navigation` (routes, deep links), `flows` (démarrage, feed, publication, notes/favoris), `offline` (schéma SQLite, synchro), `media`, `map`, `security`, `ui`, `environments` (`.env`), `testing`, `overview` (vue d'ensemble, limites). |
 | `docs/backend.md` | Toute lecture/écriture Firestore, règles de sécurité, transactions de compteurs, appel au Worker, Cloudinary, quotas, déploiement. **Source de vérité** du modèle : ne jamais inventer un champ ; toute évolution du modèle met ce fichier à jour dans la même PR (§11). |
 | `docs/adr/` | Pour comprendre ou remettre en cause un choix technique (index dans `docs/adr/README.md`). Tout nouveau choix structurant = nouvelle ADR dans la même PR. |
@@ -25,3 +25,4 @@ Tout code doit pouvoir être **expliqué et modifié en soutenance** : simple, l
 - Aucun service payant / plan Blaze. Aucun secret dans le dépôt.
 - `flutter analyze` propre, `flutter test` vert.
 - Git : Conventional Commits, commits atomiques, feature branch + PR, jamais de commit direct sur `main`.
+- Tâche terminée = case cochée dans `IMPLEMENTATION.md` (ex. `[ ] FE1b` → `[x] FE1b`), via un commit dédié `docs(plan): check <ID>`.
