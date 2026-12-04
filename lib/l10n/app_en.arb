@@ -7,5 +7,18 @@
   "errorPermission": "Action not allowed",
   "errorAuth": "Authentication failed",
   "errorValidation": "Invalid data",
-  "errorUnknown": "Something went wrong"
+  "errorUnknown": "Something went wrong",
+  "categoryAll": "All",
+  "categoryCafe": "Café",
+  "categoryViewpoint": "Viewpoint",
+  "categoryStreetArt": "Street art",
+  "categoryRestaurant": "Restaurant",
+  "categoryPark": "Park",
+  "mapRadiusKm": "{km} km",
+  "mapRadiusLabel": "Search radius",
+  "mapNoSpots": "No spots within this radius",
+  "mapOpenSpot": "View spot",
+  "mapClosePreview": "Close preview",
+  "mapAttribution": "© OpenStreetMap contributors",
+  "ratingAverage": "{rating} / 5"
 }

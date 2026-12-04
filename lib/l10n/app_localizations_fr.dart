@@ -32,4 +32,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Une erreur est survenue';
+
+  @override
+  String get categoryAll => 'Toutes';
+
+  @override
+  String get categoryCafe => 'Café';
+
+  @override
+  String get categoryViewpoint => 'Point de vue';
+
+  @override
+  String get categoryStreetArt => 'Street art';
+
+  @override
+  String get categoryRestaurant => 'Restaurant';
+
+  @override
+  String get categoryPark => 'Parc';
+
+  @override
+  String mapRadiusKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get mapRadiusLabel => 'Rayon de recherche';
+
+  @override
+  String get mapNoSpots => 'Aucun spot dans ce rayon';
+
+  @override
+  String get mapOpenSpot => 'Voir la fiche';
+
+  @override
+  String get mapClosePreview => 'Fermer l\'aperçu';
+
+  @override
+  String get mapAttribution => '© contributeurs OpenStreetMap';
+
+  @override
+  String ratingAverage(double rating) {
+    final intl.NumberFormat ratingNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String ratingString = ratingNumberFormat.format(rating);
+
+    return '$ratingString / 5';
+  }
 }

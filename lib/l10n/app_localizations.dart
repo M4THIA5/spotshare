@@ -145,6 +145,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue'**
   String get errorUnknown;
+
+  /// Filtre de catégorie : aucune restriction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get categoryAll;
+
+  /// SpotCategory.cafe
+  ///
+  /// In fr, this message translates to:
+  /// **'Café'**
+  String get categoryCafe;
+
+  /// SpotCategory.viewpoint
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de vue'**
+  String get categoryViewpoint;
+
+  /// SpotCategory.streetArt
+  ///
+  /// In fr, this message translates to:
+  /// **'Street art'**
+  String get categoryStreetArt;
+
+  /// SpotCategory.restaurant
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurant'**
+  String get categoryRestaurant;
+
+  /// SpotCategory.park
+  ///
+  /// In fr, this message translates to:
+  /// **'Parc'**
+  String get categoryPark;
+
+  /// Option de rayon de recherche sur la carte.
+  ///
+  /// In fr, this message translates to:
+  /// **'{km} km'**
+  String mapRadiusKm(int km);
+
+  /// Libellé d'accessibilité du sélecteur de rayon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rayon de recherche'**
+  String get mapRadiusLabel;
+
+  /// Carte : aucun résultat pour le rayon et la catégorie choisis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun spot dans ce rayon'**
+  String get mapNoSpots;
+
+  /// Aperçu d'un marqueur : ouvre la fiche lieu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la fiche'**
+  String get mapOpenSpot;
+
+  /// Aperçu d'un marqueur : bouton de fermeture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer l\'aperçu'**
+  String get mapClosePreview;
+
+  /// Attribution obligatoire des tuiles OSM.
+  ///
+  /// In fr, this message translates to:
+  /// **'© contributeurs OpenStreetMap'**
+  String get mapAttribution;
+
+  /// Note moyenne d'un spot.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rating} / 5'**
+  String ratingAverage(double rating);
 }
 
 class _AppLocalizationsDelegate
