@@ -85,6 +85,7 @@ classDiagram
   Spot --> SpotCategory
   SpotDraft ..> Spot : publié en
   SyncOperation <|-- CreateSpotOperation
+  SyncOperation <|-- UpdateSpotOperation
   SyncOperation <|-- AddCommentOperation
   SyncOperation <|-- SetRatingOperation
   SyncOperation <|-- SetFavoriteOperation
@@ -96,7 +97,7 @@ classDiagram
 - Le nom et l'avatar de l'auteur ne sont **pas copiés** dans les spots et commentaires : l'UI les lit via `userProfileProvider(authorId)` (mis en cache), ce qui évite toute propagation sans trigger serveur.
 - Le nombre de commentaires n'est pas stocké : requête d'agrégation `count()` (`commentCountProvider(spotId)`), valeur mise en cache localement pour l'offline.
 - `SpotDraft` est l'état de l'éditeur ; `DraftImage` référence un fichier **local** tant qu'il n'est pas envoyé.
-- `SyncOperation` est une `sealed class` : le service de synchro fait un `switch` exhaustif dessus.
+- `SyncOperation` est une `sealed class` : le service de synchro fait un `switch` exhaustif dessus. Création et modification d'un spot sont deux opérations distinctes : une modification ne touche ni aux compteurs ni à `createdAt`. Un favori enregistre l'état voulu (`isFavorite`), pas un « basculer », pour que le rejeu soit idempotent. Interface de la file : `SyncQueue` (`shared/sync/domain/`).
 
 ## Gestion des erreurs
 

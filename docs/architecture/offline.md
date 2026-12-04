@@ -32,7 +32,7 @@ CREATE TABLE cached_users (
 
 CREATE TABLE sync_queue (
   id          TEXT PRIMARY KEY,            -- uuid de l'opération
-  type        TEXT    NOT NULL,            -- createSpot | addComment | setRating | setFavorite | deleteComment ...
+  type        TEXT    NOT NULL,            -- createSpot | updateSpot | addComment | deleteComment | setRating | setFavorite
   payload     TEXT    NOT NULL,            -- JSON
   created_at  INTEGER NOT NULL,
   attempts    INTEGER NOT NULL DEFAULT 0,
