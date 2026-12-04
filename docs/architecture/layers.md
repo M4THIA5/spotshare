@@ -43,6 +43,7 @@ lib/
     spot/   domain/  data/  spot_providers.dart
     user/   domain/  data/  user_providers.dart
     media/  domain/  data/  media_providers.dart      # upload Cloudinary signé
+    sync/   domain/  data/  sync_providers.dart       # SyncOperation, SyncQueue (éditeur + social + offline)
   features/
     auth/          # connexion, inscription, session, profil, dashboard
     feed/          # feed vertical + vue carte
