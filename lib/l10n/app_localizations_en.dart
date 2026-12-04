@@ -32,4 +32,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong';
+
+  @override
+  String get categoryAll => 'All';
+
+  @override
+  String get categoryCafe => 'Café';
+
+  @override
+  String get categoryViewpoint => 'Viewpoint';
+
+  @override
+  String get categoryStreetArt => 'Street art';
+
+  @override
+  String get categoryRestaurant => 'Restaurant';
+
+  @override
+  String get categoryPark => 'Park';
+
+  @override
+  String mapRadiusKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get mapRadiusLabel => 'Search radius';
+
+  @override
+  String get mapNoSpots => 'No spots within this radius';
+
+  @override
+  String get mapOpenSpot => 'View spot';
+
+  @override
+  String get mapClosePreview => 'Close preview';
+
+  @override
+  String get mapAttribution => '© OpenStreetMap contributors';
+
+  @override
+  String ratingAverage(double rating) {
+    final intl.NumberFormat ratingNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String ratingString = ratingNumberFormat.format(rating);
+
+    return '$ratingString / 5';
+  }
 }
