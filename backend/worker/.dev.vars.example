@@ -1,0 +1,6 @@
+# Copier en .dev.vars (ignoré par git) pour `npm run dev`.
+# Jetons non signés de l'émulateur Auth : vérification de signature désactivée.
+AUTH_EMULATOR=true
+GEOAPIFY_API_KEY=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=

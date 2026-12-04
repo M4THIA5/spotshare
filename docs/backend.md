@@ -63,7 +63,8 @@ backend/
       geocoding.ts         # routes /v1/geocode, /v1/reverse-geocode
       media.ts             # routes /v1/media/*
       http.ts              # réponses JSON, erreurs, validation
-    test/                  # Vitest + @cloudflare/vitest-pool-workers
+      env.ts               # type des bindings (vars + secrets)
+    test/                  # Vitest + @cloudflare/vitest-plugin
   rules-tests/             # tests des règles Firestore (@firebase/rules-unit-testing)
   scripts/
     set-admin.ts           # pose le custom claim admin (exécuté en local)
@@ -600,7 +601,7 @@ const googleKeys = createRemoteJWKSet(
 
 export async function requireUid(request: Request, env: Env): Promise<string> {
   const header = request.headers.get('Authorization') ?? '';
-  if (!header.startsWith('Bearer ')) throw new HttpError(401, 'unauthenticated');
+  if (!header.startsWith('Bearer ')) throw new HttpError('unauthenticated');
   const token = header.slice('Bearer '.length);
 
   const { payload } = await jwtVerify(token, googleKeys, {
@@ -608,7 +609,7 @@ export async function requireUid(request: Request, env: Env): Promise<string> {
     audience: env.FIREBASE_PROJECT_ID,
   });
   if (typeof payload.sub !== 'string' || payload.sub.length === 0) {
-    throw new HttpError(401, 'unauthenticated');
+    throw new HttpError('unauthenticated');
   }
   return payload.sub; // uid Firebase
 }
@@ -627,7 +628,8 @@ Réponse JSON `{ "error": { "code": "<code>", "message": "<texte>" } }`.
 | 403 | `permission-denied` | ressource d'un autre utilisateur | `PermissionFailure` |
 | 404 | `not-found` | route inconnue | `UnknownFailure` |
 | 429 | `resource-exhausted` | quota fournisseur atteint | `NetworkFailure` |
-| 502 | `unavailable` | Geoapify / Cloudinary en erreur | `NetworkFailure` |
+| 500 | `internal` | erreur imprévue du Worker (détail seulement dans les logs) | `UnknownFailure` |
+| 502 | `unavailable` | Geoapify / Cloudinary en erreur, clés Google injoignables | `NetworkFailure` |
 
 ### 7.4 Routes
 
@@ -711,8 +713,8 @@ Future<Map<String, Object?>> post(String path, Map<String, Object?> body) async 
 
 ### 7.6 Tests
 
-Vitest + `@cloudflare/vitest-pool-workers` (`backend/worker/test/`) :
-- requête sans jeton / jeton expiré / mauvais `aud` → 401 ;
+Vitest + `@cloudflare/vitest-plugin` (ex-`vitest-pool-workers`, renommé) dans le runtime Workers (`backend/worker/test/`, `npm test`). Les jetons de test sont signés par une paire de clés générée dans `test/tokens.ts` : aucun appel aux clés de Google.
+- requête sans jeton / jeton expiré / mauvais `aud` / mauvais émetteur / clé inconnue → 401 ;
 - `query` de 2 caractères → 400 ;
 - `/v1/media/sign` : le `folder` contient toujours l'uid du jeton, quel que soit le corps envoyé ;
 - signature calculée = signature attendue pour des paramètres fixés ;
@@ -764,6 +766,7 @@ Extrait de `firebase.json` :
 firebase emulators:start --import=./emulator-data --export-on-exit
 
 # Worker en local (http://localhost:8787), AUTH_EMULATOR=true dans .dev.vars
+# Node >= 22.12 (exigé par wrangler 4)
 cd backend/worker && npm ci && npm run dev
 
 # App
