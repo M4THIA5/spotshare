@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geoflutterfire_plus/geoflutterfire_plus.dart';
 
 import 'spot_dto.dart';
 
@@ -65,6 +66,37 @@ class SpotRemoteDataSource {
       dtos.addAll(_toDtos(snapshot.docs));
     }
     return dtos;
+  }
+
+  /// Spots à moins de [radiusKm] du point ([latitude], [longitude]), du plus
+  /// proche au plus loin, mis à jour en temps réel.
+  ///
+  /// `geoflutterfire_plus` interroge la cellule geohash du centre et ses 8
+  /// voisines (plages `orderBy('geo.geohash')`, index automatique), puis
+  /// `strictMode` écarte côté client les spots hors du cercle.
+  Stream<List<SpotDto>> watchNearby({
+    required double latitude,
+    required double longitude,
+    required double radiusKm,
+  }) {
+    final snapshots = GeoCollectionReference(_spots).subscribeWithin(
+      center: GeoFirePoint(GeoPoint(latitude, longitude)),
+      radiusInKm: radiusKm,
+      field: 'geo',
+      geopointFrom: _geopointOf,
+      strictMode: true,
+    );
+    return snapshots.map(
+      (docs) => [
+        for (final doc in docs)
+          if (doc.data() case final data?) SpotDto.fromFirestore(doc.id, data),
+      ],
+    );
+  }
+
+  static GeoPoint _geopointOf(Map<String, dynamic> data) {
+    final geo = data['geo'] as Map<String, dynamic>;
+    return geo['geopoint'] as GeoPoint;
   }
 
   List<SpotDto> _toDtos(
