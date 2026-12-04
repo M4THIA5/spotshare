@@ -1,0 +1,14 @@
+name = "spotshare-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Configuration publique (aucun secret ici, cf. docs/backend.md §9).
+[vars]
+FIREBASE_PROJECT_ID = "spotshare-a8553"
+CLOUDINARY_CLOUD_NAME = "<cloud-name>"   # à renseigner avec ED4
+CLOUDINARY_UPLOAD_PRESET = "spotshare_signed"
+# Ne jamais passer à "true" ici : seulement dans .dev.vars pour `wrangler dev`.
+AUTH_EMULATOR = "false"
+
+# Secrets : `npx wrangler secret put <NOM>` (en local : .dev.vars)
+#   GEOAPIFY_API_KEY, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
