@@ -83,7 +83,7 @@ Tests : use cases, `AuthNotifier`, widget formulaire de connexion.
 
 Tests : `FeedNotifier`, repository (sources mockées), widget carte.
 
-- [x] FE1a · [ ] FE1b · [ ] FE2 · [ ] FE3 · [ ] FE4 · [ ] FE5 · [ ] FE6
+- [x] FE1a · [ ] FE1b · [ ] FE2 · [ ] FE3 · [ ] FE4 · [x] FE5 · [ ] FE6
 
 ---
 
