@@ -293,6 +293,8 @@ Non modifiable. Suppression : auteur du commentaire, auteur du spot (modération
 
 Principes : refus par défaut ; lecture réservée aux utilisateurs connectés ; chaque écriture vérifie l'identité, la liste **exacte** des champs, les types et les bornes ; un compteur ne peut bouger que si le document compté (note ou favori **de l'appelant**) change dans la même écriture — vérifié avec `get()` (état avant) et `getAfter()` (état après).
 
+> **État actuel** : `firestore.rules` v1 refuse tout. Le contenu ci-dessous est la cible : chaque tâche y ajoute les règles de sa collection **avec leurs tests** (`users` : AU3, `spots` : ED7, `favorites` : SO1, `comments` : SO2, `ratings` : SO3, admin : SO6).
+
 ```
 rules_version = '2';
 
@@ -725,7 +727,7 @@ Vitest + `@cloudflare/vitest-pool-workers` (`backend/worker/test/`) :
 - `/.well-known/assetlinks.json` : package Android + empreintes SHA-256 des certificats de signature (debug **et** release).
 - `/.well-known/apple-app-site-association` : `appID` (`<TeamID>.<bundleId>`) et chemin `/spots/*` ; servi avec `Content-Type: application/json`.
 
-Extrait de `firebase.json` :
+Extrait de `firebase.json` (`hosting` et son émulateur sont ajoutés par SO5, avec le dossier `hosting/public`) :
 
 ```json
 {
@@ -770,7 +772,7 @@ cd backend/worker && npm ci && npm run dev
 flutter run --dart-define-from-file=.env     # USE_FIREBASE_EMULATOR=true, API_BASE_URL=http://<ip>:8787
 
 # Tests backend
-cd backend/rules-tests && npm test           # firebase emulators:exec --only firestore "vitest run"
+cd backend/rules-tests && npm ci && npm test # firebase emulators:exec --only firestore "vitest run" (firebase-tools + Java 21)
 cd backend/worker && npm test
 
 # Déploiement
