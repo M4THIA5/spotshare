@@ -1,11 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/core/l10n/l10n.dart';
 import 'package:spotshare/core/routing/app_router.dart';
 import 'package:spotshare/core/routing/app_routes.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/features/auth/auth_providers.dart';
+import 'package:spotshare/features/auth/domain/auth_repository.dart';
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
 
 const _phone = Size(400, 800);
 const _tablet = Size(900, 1200);
@@ -17,24 +23,28 @@ Future<GoRouter> _pumpRouter(
   Size size = _phone,
   Locale locale = const Locale('fr'),
   ThemeMode themeMode = ThemeMode.light,
+  List<Override> overrides = const [],
 }) async {
   _resize(tester, size);
   addTearDown(tester.view.reset);
 
-  final container = ProviderContainer.test();
+  final container = ProviderContainer.test(overrides: overrides);
   final router = container.read(routerProvider)..go(location);
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -61,8 +71,6 @@ void main() {
     }
 
     for (final path in [
-      AppRoutes.login,
-      AppRoutes.register,
       AppRoutes.newSpot,
       AppRoutes.spotDetail('abc'),
       AppRoutes.editSpot('abc'),
@@ -99,6 +107,42 @@ void main() {
       expect(find.text('Page introuvable'), findsOneWidget);
 
       await tester.tap(find.text("Retour à l'accueil"));
+      await tester.pumpAndSettle();
+
+      expect(_page(AppRoutes.feed), findsOneWidget);
+    });
+  });
+
+  group('authentification', () {
+    testWidgets('on passe de la connexion à l’inscription et retour', (
+      tester,
+    ) async {
+      await _pumpRouter(tester, location: AppRoutes.login);
+      expect(_page('Connexion'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await tester.tap(find.text('Pas encore de compte ? Créez-en un'));
+      await tester.pumpAndSettle();
+      expect(_page('Créer un compte'), findsOneWidget);
+
+      await tester.tap(find.text('Déjà un compte ? Connectez-vous'));
+      await tester.pumpAndSettle();
+      expect(_page('Connexion'), findsOneWidget);
+    });
+
+    testWidgets('connexion réussie : arrivée sur le feed', (tester) async {
+      final repository = _MockAuthRepository();
+      when(() => repository.signIn(email: 'a@b.fr', password: 'secret'))
+          .thenAnswer((_) async {});
+      await _pumpRouter(
+        tester,
+        location: AppRoutes.login,
+        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      );
+
+      await tester.enterText(find.byType(TextFormField).first, 'a@b.fr');
+      await tester.enterText(find.byType(TextFormField).last, 'secret');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
 
       expect(_page(AppRoutes.feed), findsOneWidget);

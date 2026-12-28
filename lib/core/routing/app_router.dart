@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/auth_notifier.dart';
+import '../../features/auth/presentation/auth_page.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'not_found_page.dart';
@@ -15,8 +17,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => const NotFoundPage(),
     routes: [
       _tabs,
-      _page(AppRoutes.login),
-      _page(AppRoutes.register),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const AuthPage(mode: AuthMode.signIn),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const AuthPage(mode: AuthMode.signUp),
+      ),
       // Avant `/spots/:id`, sinon « new » serait lu comme un id.
       _page(AppRoutes.newSpot),
       _page(
