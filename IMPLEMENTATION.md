@@ -65,7 +65,7 @@ Réparti entre les 3 membres pour équilibrer l'historique git.
 
 Tests : use cases, `AuthNotifier`, widget formulaire de connexion.
 
-- [ ] AU1 · [ ] AU2 · [ ] AU3 · [ ] AU4 · [ ] AU5 · [ ] AU6 · [ ] AU7
+- [x] AU1 · [ ] AU2 · [ ] AU3 · [ ] AU4 · [ ] AU5 · [ ] AU6 · [ ] AU7
 
 ---
 
