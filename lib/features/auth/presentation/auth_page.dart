@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,21 +9,23 @@ import 'auth_notifier.dart';
 import 'widgets/auth_form.dart';
 
 /// Page de connexion ou d'inscription, selon [mode].
-class AuthPage extends ConsumerWidget {
+///
+/// Ne navigue pas après un succès : la connexion change `authStateProvider`,
+/// et le routeur redirige (`core/routing/auth_redirect.dart`).
+class AuthPage extends StatelessWidget {
   const AuthPage({required this.mode, super.key});
 
   final AuthMode mode;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    // Envoi réussi : l'utilisateur est connecté, direction le feed.
-    ref.listen(authNotifierProvider(mode), (previous, next) {
-      final succeeded =
-          (previous?.isLoading ?? false) && !next.isLoading && !next.hasError;
-      if (succeeded) context.go(AppRoutes.feed);
-    });
+  /// Garde les paramètres de l'URL (`from`) d'une page à l'autre.
+  void _switchTo(BuildContext context, String route) {
+    final uri = GoRouterState.of(context).uri;
+    context.go(uri.replace(path: route).toString());
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (title, switchLabel, switchRoute) = switch (mode) {
       AuthMode.signIn => (
         l10n.signInTitle,
@@ -47,7 +48,7 @@ class AuthPage extends ConsumerWidget {
                   AuthForm(mode: mode),
                   const SizedBox(height: Spacing.m),
                   TextButton(
-                    onPressed: () => context.go(switchRoute),
+                    onPressed: () => _switchTo(context, switchRoute),
                     child: Text(switchLabel),
                   ),
                 ],

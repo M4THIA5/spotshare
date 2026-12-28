@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,26 +11,38 @@ import 'package:spotshare/core/routing/app_routes.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/auth_providers.dart';
 import 'package:spotshare/features/auth/domain/auth_repository.dart';
+import 'package:spotshare/features/auth/domain/auth_user.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+const _camille = AuthUser(id: 'u1', email: 'camille@example.com');
 
 const _phone = Size(400, 800);
 const _tablet = Size(900, 1200);
 
-/// Monte l'app avec le vrai routeur, ouvert sur [location].
+/// Monte l'app avec le vrai routeur, ouvert sur [location]. Sans [session],
+/// l'utilisateur est connecté.
 Future<GoRouter> _pumpRouter(
   WidgetTester tester, {
   String location = AppRoutes.feed,
   Size size = _phone,
   Locale locale = const Locale('fr'),
   ThemeMode themeMode = ThemeMode.light,
-  List<Override> overrides = const [],
+  Stream<AuthUser?>? session,
 }) async {
   _resize(tester, size);
   addTearDown(tester.view.reset);
 
-  final container = ProviderContainer.test(overrides: overrides);
-  final router = container.read(routerProvider)..go(location);
+  final repository = _MockAuthRepository();
+  when(repository.watchUser)
+      .thenAnswer((_) => session ?? Stream.value(_camille));
+  final container = ProviderContainer.test(
+    overrides: [authRepositoryProvider.overrideWithValue(repository)],
+  );
+  // `listen`, comme le `ref.watch` de l'app : Riverpod met en pause un
+  // provider que personne n'écoute, et la session ne serait jamais lue.
+  final router = container.listen(routerProvider, (_, _) {}).read()
+    ..go(location);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -114,38 +127,86 @@ void main() {
   });
 
   group('authentification', () {
-    testWidgets('on passe de la connexion à l’inscription et retour', (
+    // Session pilotée par le test : `add(user)` = connexion, `add(null)` =
+    // déconnexion.
+    late StreamController<AuthUser?> session;
+
+    setUp(() => session = StreamController<AuthUser?>());
+    // Sans `return` : le `Future` de `close()` ne se termine jamais si le flux
+    // n'a pas été écouté, et le test resterait bloqué.
+    tearDown(() {
+      session.close();
+    });
+
+    testWidgets('session pas encore connue : aucune page affichée', (
       tester,
     ) async {
-      await _pumpRouter(tester, location: AppRoutes.login);
+      await _pumpRouter(tester, session: session.stream);
+
+      expect(find.byType(Scaffold), findsNothing);
+    });
+
+    testWidgets('non connecté : connexion, puis retour à la page demandée', (
+      tester,
+    ) async {
+      session.add(null);
+      await _pumpRouter(
+        tester,
+        location: AppRoutes.spotDetail('abc'),
+        session: session.stream,
+      );
       expect(_page('Connexion'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+
+      session.add(_camille);
+      await tester.pumpAndSettle();
+
+      expect(_page(AppRoutes.spotDetail('abc')), findsOneWidget);
+    });
+
+    testWidgets('la page demandée survit au passage par l’inscription', (
+      tester,
+    ) async {
+      session.add(null);
+      await _pumpRouter(
+        tester,
+        location: AppRoutes.spotDetail('abc'),
+        session: session.stream,
+      );
 
       await tester.tap(find.text('Pas encore de compte ? Créez-en un'));
       await tester.pumpAndSettle();
       expect(_page('Créer un compte'), findsOneWidget);
-
       await tester.tap(find.text('Déjà un compte ? Connectez-vous'));
       await tester.pumpAndSettle();
       expect(_page('Connexion'), findsOneWidget);
-    });
-
-    testWidgets('connexion réussie : arrivée sur le feed', (tester) async {
-      final repository = _MockAuthRepository();
-      when(() => repository.signIn(email: 'a@b.fr', password: 'secret'))
-          .thenAnswer((_) async {});
-      await _pumpRouter(
-        tester,
-        location: AppRoutes.login,
-        overrides: [authRepositoryProvider.overrideWithValue(repository)],
-      );
-
-      await tester.enterText(find.byType(TextFormField).first, 'a@b.fr');
-      await tester.enterText(find.byType(TextFormField).last, 'secret');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      session.add(_camille);
       await tester.pumpAndSettle();
 
-      expect(_page(AppRoutes.feed), findsOneWidget);
+      expect(_page(AppRoutes.spotDetail('abc')), findsOneWidget);
+    });
+
+    for (final path in [AppRoutes.login, AppRoutes.register]) {
+      testWidgets('déjà connecté : $path mène au feed', (tester) async {
+        await _pumpRouter(tester, location: path);
+
+        expect(_page(AppRoutes.feed), findsOneWidget);
+      });
+    }
+
+    testWidgets('déconnexion : retour à la connexion', (tester) async {
+      session.add(_camille);
+      await _pumpRouter(
+        tester,
+        location: AppRoutes.dashboard,
+        session: session.stream,
+      );
+      expect(_page(AppRoutes.dashboard), findsOneWidget);
+
+      session.add(null);
+      await tester.pumpAndSettle();
+
+      expect(_page('Connexion'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
     });
   });
 
