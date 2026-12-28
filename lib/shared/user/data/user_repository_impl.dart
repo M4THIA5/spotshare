@@ -14,6 +14,17 @@ final class UserRepositoryImpl implements UserRepository {
   final UserRemoteDataSource _remote;
 
   @override
+  Future<void> createProfileIfAbsent(UserProfile profile) async {
+    try {
+      await _remote.createUserIfAbsent(profile.toDto());
+    } on FirebaseException catch (e) {
+      throw e.toFailure();
+    } on Exception {
+      throw const UnknownFailure();
+    }
+  }
+
+  @override
   Stream<UserProfile?> watchProfile(String uid) async* {
     try {
       await for (final dto in _remote.watchUser(uid)) {

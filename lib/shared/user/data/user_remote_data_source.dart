@@ -13,6 +13,22 @@ class UserRemoteDataSource {
 
   final FirebaseFirestore _firestore;
 
+  /// Crée le document s'il n'existe pas. La transaction garantit qu'un profil
+  /// existant n'est jamais écrasé, même avec deux appareils connectés en même
+  /// temps.
+  Future<void> createUserIfAbsent(UserDto dto) {
+    final document = _firestore.collection('users').doc(dto.id);
+    return _firestore.runTransaction<void>((transaction) async {
+      final snapshot = await transaction.get(document);
+      if (snapshot.exists) return;
+      transaction.set(document, {
+        ...dto.toFirestore(),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
   /// Émet `null` tant que le document n'existe pas.
   Stream<UserDto?> watchUser(String uid) {
     return _firestore.collection('users').doc(uid).snapshots().map((doc) {

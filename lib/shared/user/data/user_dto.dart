@@ -1,5 +1,5 @@
 /// Document `users/{uid}` (voir `docs/backend.md` §4.3), sous deux formes :
-/// - [UserDto.fromFirestore] : lecture depuis Firestore ;
+/// - [UserDto.fromFirestore] / [toFirestore] : document Firestore ;
 /// - [toJson] / [UserDto.fromJson] : JSON simple pour la table locale
 ///   `cached_users`.
 ///
@@ -54,6 +54,21 @@ final class UserDto {
 
   /// Noms de valeurs de `SpotCategory` (`"streetArt"`…).
   final List<String> favoriteCategories;
+
+  /// Champs écrits dans Firestore. Sans [id] (c'est le nom du document) ni
+  /// dates (posées par la data source avec l'heure du serveur).
+  Map<String, dynamic> toFirestore() {
+    return {
+      'displayName': displayName,
+      'avatarUrl': avatarUrl,
+      'bio': bio,
+      'preferences': {
+        'localeCode': localeCode,
+        'themeMode': themeMode,
+        'favoriteCategories': favoriteCategories,
+      },
+    };
+  }
 
   Map<String, dynamic> toJson() {
     return {

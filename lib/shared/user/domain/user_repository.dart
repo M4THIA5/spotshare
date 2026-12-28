@@ -8,4 +8,7 @@ abstract interface class UserRepository {
   /// Profil [uid], mis à jour en temps réel. Émet `null` si le profil
   /// n'existe pas (compte supprimé, ou pas encore créé au premier login).
   Stream<UserProfile?> watchProfile(String uid);
+
+  /// Crée [profile] ; ne fait rien si un profil existe déjà pour cet id.
+  Future<void> createProfileIfAbsent(UserProfile profile);
 }

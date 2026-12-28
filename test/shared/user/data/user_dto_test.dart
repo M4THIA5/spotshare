@@ -36,6 +36,29 @@ void main() {
     });
   });
 
+  test('toFirestore : champs exigés par les règles, sans id ni dates', () {
+    const dto = UserDto(
+      id: 'u1',
+      displayName: 'Camille',
+      avatarUrl: null,
+      bio: '',
+      localeCode: null,
+      themeMode: 'system',
+      favoriteCategories: ['cafe'],
+    );
+
+    expect(dto.toFirestore(), {
+      'displayName': 'Camille',
+      'avatarUrl': null,
+      'bio': '',
+      'preferences': {
+        'localeCode': null,
+        'themeMode': 'system',
+        'favoriteCategories': ['cafe'],
+      },
+    });
+  });
+
   test('toJson puis fromJson rend le même DTO (cache local)', () {
     const dto = UserDto(
       id: 'u1',

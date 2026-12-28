@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/shared/user/data/user_dto.dart';
+import 'package:spotshare/shared/user/data/user_mapper.dart';
 import 'package:spotshare/shared/user/data/user_remote_data_source.dart';
 import 'package:spotshare/shared/user/data/user_repository_impl.dart';
 
@@ -22,9 +23,32 @@ void main() {
   late _MockRemote remote;
   late UserRepositoryImpl repository;
 
+  setUpAll(() => registerFallbackValue(_dto));
+
   setUp(() {
     remote = _MockRemote();
     repository = UserRepositoryImpl(remote: remote);
+  });
+
+  test('createProfileIfAbsent transmet le profil', () async {
+    when(() => remote.createUserIfAbsent(any())).thenAnswer((_) async {});
+
+    await repository.createProfileIfAbsent(_dto.toEntity());
+
+    final sent =
+        verify(() => remote.createUserIfAbsent(captureAny())).captured.single
+            as UserDto;
+    expect(sent.toJson(), _dto.toJson());
+  });
+
+  test('createProfileIfAbsent convertit une erreur en Failure', () {
+    when(() => remote.createUserIfAbsent(any()))
+        .thenThrow(FirebaseException(plugin: 'firestore', code: 'unavailable'));
+
+    expect(
+      repository.createProfileIfAbsent(_dto.toEntity()),
+      throwsA(const NetworkFailure()),
+    );
   });
 
   test('watchProfile émet null puis le profil une fois créé', () async {
