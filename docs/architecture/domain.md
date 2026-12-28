@@ -10,11 +10,10 @@ classDiagram
     String? avatarUrl
     String bio
     UserPreferences preferences
-    bool isAdmin
   }
   class UserPreferences {
     String? localeCode
-    ThemeMode themeMode
+    ThemePreference themePreference
     List~SpotCategory~ favoriteCategories
   }
   class Spot {
@@ -91,6 +90,8 @@ classDiagram
   SyncOperation <|-- DeleteCommentOperation
 ```
 
+- `UserProfile` ne contient pas le rôle admin : c'est un custom claim du jeton, connu seulement pour l'utilisateur connecté (`backend.md` §4.3).
+- `ThemePreference` (`system`, `light`, `dark`) reprend les noms de `ThemeMode`, un type Flutter que `domain` ne peut pas importer.
 - `GeoPosition` est un record `({double latitude, double longitude})`.
 - `averageRating()` = `ratingCount == 0 ? 0 : ratingSum / ratingCount` (calcul du domaine, pas stocké).
 - Le nom et l'avatar de l'auteur ne sont **pas copiés** dans les spots et commentaires : l'UI les lit via `userProfileProvider(authorId)` (mis en cache), ce qui évite toute propagation sans trigger serveur.
