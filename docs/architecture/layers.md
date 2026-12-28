@@ -31,7 +31,7 @@ lib/
   core/
     config/env.dart            # lecture des --dart-define
     error/failure.dart         # sealed Failure
-    firebase/firebase_providers.dart   # firestoreProvider, firebaseAuthProvider
+    firebase/                  # firestoreProvider, firebaseAuthProvider, connectFirebaseEmulators, erreurs Firestore → Failure
     api/api_client.dart        # client HTTP du Worker (ajoute l'ID token)
     database/local_database.dart       # ouverture sqflite + migrations
     network/connectivity_provider.dart
