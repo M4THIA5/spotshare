@@ -53,6 +53,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   // Connexion ou déconnexion : la redirection est réévaluée sur place.
   ref.listen(authStateProvider, (_, _) => router.refresh());
+  // Le routeur vit aussi longtemps que l'app : il garde actif ce provider,
+  // qu'aucune page n'affiche.
+  ref.listen(profileSetupProvider, (_, _) {});
   ref.onDispose(router.dispose);
   return router;
 });

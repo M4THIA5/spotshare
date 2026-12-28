@@ -12,8 +12,21 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/auth_providers.dart';
 import 'package:spotshare/features/auth/domain/auth_repository.dart';
 import 'package:spotshare/features/auth/domain/auth_user.dart';
+import 'package:spotshare/shared/user/domain/user_preferences.dart';
+import 'package:spotshare/shared/user/domain/user_profile.dart';
+import 'package:spotshare/shared/user/domain/user_repository.dart';
+import 'package:spotshare/shared/user/user_providers.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockUserRepository extends Mock implements UserRepository {}
+
+/// Repository de profils où toute création réussit.
+_MockUserRepository _userRepository() {
+  final users = _MockUserRepository();
+  when(() => users.createProfileIfAbsent(any())).thenAnswer((_) async {});
+  return users;
+}
 
 const _camille = AuthUser(id: 'u1', email: 'camille@example.com');
 
@@ -29,6 +42,7 @@ Future<GoRouter> _pumpRouter(
   Locale locale = const Locale('fr'),
   ThemeMode themeMode = ThemeMode.light,
   Stream<AuthUser?>? session,
+  UserRepository? users,
 }) async {
   _resize(tester, size);
   addTearDown(tester.view.reset);
@@ -37,7 +51,10 @@ Future<GoRouter> _pumpRouter(
   when(repository.watchUser)
       .thenAnswer((_) => session ?? Stream.value(_camille));
   final container = ProviderContainer.test(
-    overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repository),
+      userRepositoryProvider.overrideWithValue(users ?? _userRepository()),
+    ],
   );
   // `listen`, comme le `ref.watch` de l'app : Riverpod met en pause un
   // provider que personne n'écoute, et la session ne serait jamais lue.
@@ -73,6 +90,18 @@ void _resize(WidgetTester tester, Size size) {
 Finder _page(String path) => find.widgetWithText(AppBar, path);
 
 void main() {
+  setUpAll(
+    () => registerFallbackValue(
+      const UserProfile(
+        id: '',
+        displayName: '',
+        avatarUrl: null,
+        bio: '',
+        preferences: UserPreferences(),
+      ),
+    ),
+  );
+
   group('routes', () {
     for (final path in [AppRoutes.feed, AppRoutes.map, AppRoutes.dashboard]) {
       testWidgets('$path est un onglet', (tester) async {
@@ -192,6 +221,18 @@ void main() {
         expect(_page(AppRoutes.feed), findsOneWidget);
       });
     }
+
+    testWidgets('connexion : le profil manquant est créé', (tester) async {
+      final users = _userRepository();
+      session.add(null);
+      await _pumpRouter(tester, session: session.stream, users: users);
+      verifyNever(() => users.createProfileIfAbsent(any()));
+
+      session.add(_camille);
+      await tester.pumpAndSettle();
+
+      verify(() => users.createProfileIfAbsent(any())).called(1);
+    });
 
     testWidgets('déconnexion : retour à la connexion', (tester) async {
       session.add(_camille);
