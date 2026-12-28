@@ -175,6 +175,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour à l\'accueil'**
   String get backToHome;
+
+  /// Titre de la page de connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion'**
+  String get signInTitle;
+
+  /// Titre de la page d'inscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get signUpTitle;
+
+  /// Bouton d'envoi du formulaire de connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get signIn;
+
+  /// Bouton d'envoi du formulaire d'inscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'S\'inscrire'**
+  String get signUp;
+
+  /// Lien vers la page d'inscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ? Créez-en un'**
+  String get goToSignUp;
+
+  /// Lien vers la page de connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà un compte ? Connectez-vous'**
+  String get goToSignIn;
+
+  /// Libellé du champ email.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail'**
+  String get authEmail;
+
+  /// Libellé du champ mot de passe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get authPassword;
+
+  /// Infobulle du bouton œil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get authShowPassword;
+
+  /// Infobulle du bouton œil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get authHidePassword;
+
+  /// Sous le champ email, et AuthFailure invalid-email.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail invalide'**
+  String get authInvalidEmail;
+
+  /// Sous le champ mot de passe, à la connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe obligatoire'**
+  String get authPasswordRequired;
+
+  /// Sous le champ mot de passe, à l'inscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'{min} caractères minimum'**
+  String authPasswordTooShort(int min);
+
+  /// AuthFailure : identifiants refusés, sans préciser lequel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail ou mot de passe incorrect'**
+  String get errorAuthCredential;
+
+  /// AuthFailure email-already-in-use.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un compte existe déjà avec cette adresse'**
+  String get errorAuthEmailInUse;
+
+  /// AuthFailure weak-password.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe trop faible'**
+  String get errorAuthWeakPassword;
+
+  /// AuthFailure user-disabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte est désactivé'**
+  String get errorAuthUserDisabled;
+
+  /// AuthFailure too-many-requests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives, réessayez plus tard'**
+  String get errorAuthTooManyRequests;
+
+  /// AuthFailure requires-recent-login.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnectez-vous pour continuer'**
+  String get errorAuthRecentLogin;
 }
 
 class _AppLocalizationsDelegate
