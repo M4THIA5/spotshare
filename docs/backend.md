@@ -293,7 +293,7 @@ Non modifiable. Suppression : auteur du commentaire, auteur du spot (modération
 
 Principes : refus par défaut ; lecture réservée aux utilisateurs connectés ; chaque écriture vérifie l'identité, la liste **exacte** des champs, les types et les bornes ; un compteur ne peut bouger que si le document compté (note ou favori **de l'appelant**) change dans la même écriture — vérifié avec `get()` (état avant) et `getAfter()` (état après).
 
-> **État actuel** : `firestore.rules` v1 refuse tout. Le contenu ci-dessous est la cible : chaque tâche y ajoute les règles de sa collection **avec leurs tests** (`users` : AU3, `spots` : ED7, `favorites` : SO1, `comments` : SO2, `ratings` : SO3, admin : SO6).
+> **État actuel** : `firestore.rules` refuse tout sauf `users/{uid}` (AU3). Le contenu ci-dessous est la cible : chaque tâche y ajoute les règles de sa collection **avec leurs tests** (`spots` : ED7, `favorites` : SO1, `comments` : SO2, `ratings` : SO3, admin : SO6).
 
 ```
 rules_version = '2';

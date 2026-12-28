@@ -2,10 +2,54 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ---------- Helpers génériques ----------
+    function isSignedIn() { return request.auth != null; }
+    function isSelf(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function onlyChanged(fields) {
+      return incoming().diff(existing()).affectedKeys().hasOnly(fields);
+    }
+    function hasExactly(fields) {
+      return incoming().keys().hasAll(fields) && incoming().keys().hasOnly(fields);
+    }
+    function isString(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function isNullableString(v) { return v == null || v is string; }
+
     // Refus par défaut : une collection n'est accessible que si une règle
     // dédiée l'autorise. Règles cibles par collection : docs/backend.md §5.
+    // Les règles s'additionnent : ce bloc n'empêche pas d'ouvrir une collection
+    // dans son propre `match`.
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    // ---------- users ----------
+    function isValidProfile(d) {
+      return isString(d.displayName, 2, 40)
+        && isString(d.bio, 0, 300)
+        && isNullableString(d.avatarUrl)
+        && d.preferences is map
+        && d.preferences.keys().hasAll(['localeCode', 'themeMode', 'favoriteCategories'])
+        && d.preferences.keys().hasOnly(['localeCode', 'themeMode', 'favoriteCategories'])
+        && d.preferences.localeCode in [null, 'fr', 'en']
+        && d.preferences.themeMode in ['system', 'light', 'dark']
+        && d.preferences.favoriteCategories is list
+        && d.preferences.favoriteCategories.size() <= 5;
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isSelf(uid)
+        && hasExactly(['displayName', 'avatarUrl', 'bio', 'preferences', 'createdAt', 'updatedAt'])
+        && isValidProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSelf(uid)
+        && onlyChanged(['displayName', 'avatarUrl', 'bio', 'preferences', 'updatedAt'])
+        && isValidProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isSelf(uid);
     }
   }
 }
