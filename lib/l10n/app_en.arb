@@ -7,5 +7,10 @@
   "errorPermission": "Action not allowed",
   "errorAuth": "Authentication failed",
   "errorValidation": "Invalid data",
-  "errorUnknown": "Something went wrong"
+  "errorUnknown": "Something went wrong",
+  "tabFeed": "Feed",
+  "tabMap": "Map",
+  "tabDashboard": "My spots",
+  "pageNotFound": "Page not found",
+  "backToHome": "Back to home"
 }
