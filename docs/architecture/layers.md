@@ -37,7 +37,7 @@ lib/
     network/connectivity_provider.dart
     preferences/shared_preferences_provider.dart   # surchargé dans main
     l10n/                      # extension context.l10n, LocaleNotifier
-    routing/app_router.dart    # go_router + redirections
+    routing/                   # app_router (go_router + redirections), AppRoutes, AppShell
     theme/                     # AppTheme, Spacing, Breakpoints, ThemeModeNotifier
     widgets/                   # ErrorView, LoadingView, composants partagés
   shared/                      # modèle métier partagé par plusieurs features
