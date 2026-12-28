@@ -4,7 +4,7 @@
 
 1. `main` : `WidgetsFlutterBinding.ensureInitialized()`, `Firebase.initializeApp`, branchement sur les émulateurs si `USE_FIREBASE_EMULATOR=true`, ouverture de la base locale, lecture des préférences (langue, thème).
 2. `ProviderScope` avec override de `sharedPreferencesProvider` et `localDatabaseProvider` (instances déjà initialisées).
-3. `authStateProvider` (`StreamProvider` sur `authStateChanges()`) pilote la redirection. Session persistée par Firebase Auth (jeton rafraîchi automatiquement).
+3. `authStateProvider` (`StreamProvider<AuthUser?>` sur `authStateChanges()`, `null` = non connecté) pilote la redirection. Session persistée par Firebase Auth (jeton rafraîchi automatiquement).
 4. Premier login : `EnsureUserProfile` (use case) crée `users/{uid}` dans une transaction **s'il n'existe pas** (nom = `displayName` Google ou partie locale de l'email). Les règles imposent le contenu initial.
 
 ## Feed
