@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/theme/spacing.dart';
 import '../../../../../shared/spot/domain/spot_category.dart';
 import '../../../../../shared/spot/presentation/spot_category_label.dart';
 import '../../../domain/search_radius.dart';
@@ -15,7 +16,11 @@ class MapFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       mainAxisSize: MainAxisSize.min,
-      children: [_RadiusSelector(), SizedBox(height: 8), _CategoryFilterBar()],
+      children: [
+        _RadiusSelector(),
+        SizedBox(height: Spacing.s),
+        _CategoryFilterBar(),
+      ],
     );
   }
 }
@@ -60,12 +65,12 @@ class _CategoryFilterBar extends ConsumerWidget {
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.s),
       child: Row(
         children: [
           for (final (category, label) in options)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
               child: ChoiceChip(
                 label: Text(label),
                 selected: category == selected,

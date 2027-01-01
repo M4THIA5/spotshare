@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/theme/spacing.dart';
 import '../../../../../shared/spot/domain/spot.dart';
 import '../../../../../shared/spot/presentation/spot_category_label.dart';
 
@@ -31,7 +32,7 @@ class SpotPreviewCard extends StatelessWidget {
             _CoverThumbnail(spot: spot),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(Spacing.s),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,

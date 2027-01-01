@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/routing/app_routes.dart';
+import '../../../../core/theme/spacing.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../shared/spot/domain/geo_position.dart';
@@ -58,11 +60,11 @@ class _NearbyMap extends ConsumerWidget {
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(Spacing.s),
             child: Column(
               children: [
                 const MapFilters(),
-                const SizedBox(height: 8),
+                const SizedBox(height: Spacing.s),
                 MapStatus(
                   spots: spots,
                   onRetry: () => ref.invalidate(nearbySpotsProvider),
@@ -75,14 +77,14 @@ class _NearbyMap extends ConsumerWidget {
           alignment: Alignment.bottomCenter,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(Spacing.s),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
                 child: switch (selected) {
                   final spot? => SpotPreviewCard(
                     key: ValueKey(spot.id),
                     spot: spot,
-                    onOpen: () => context.push('/spots/${spot.id}'),
+                    onOpen: () => context.push(AppRoutes.spotDetail(spot.id)),
                     onClose: selection.clear,
                   ),
                   null => const SizedBox.shrink(),
