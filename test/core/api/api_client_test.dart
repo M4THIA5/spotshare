@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -140,5 +141,39 @@ void main() {
     );
 
     await expectLater(client.post('/v1/x', {}), throwsA(isA<NetworkFailure>()));
+  });
+
+  group('jeton impossible à obtenir', () {
+    ApiClient clientWithTokenError(String code) => ApiClient(
+      httpClient: MockClient((_) async => jsonResponse({})),
+      baseUrl: baseUrl,
+      getIdToken: ({forceRefresh = false}) async =>
+          throw FirebaseAuthException(code: code),
+    );
+
+    test('hors connexion : NetworkFailure', () async {
+      await expectLater(
+        clientWithTokenError('network-request-failed').post('/v1/x', {}),
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
+
+    test('session invalide : PermissionFailure', () async {
+      await expectLater(
+        clientWithTokenError('user-token-expired').post('/v1/x', {}),
+        throwsA(isA<PermissionFailure>()),
+      );
+    });
+  });
+
+  test('réponse 200 qui n’est pas un objet JSON : UnknownFailure', () async {
+    for (final body in ['<html></html>', '[]']) {
+      final client = createClient((_) async => http.Response(body, 200));
+
+      await expectLater(
+        client.post('/v1/x', {}),
+        throwsA(isA<UnknownFailure>()),
+      );
+    }
   });
 }
