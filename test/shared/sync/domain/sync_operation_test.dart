@@ -19,16 +19,19 @@ void main() {
     final operations = <SyncOperation>[
       CreateSpotOperation(
         id: 'op1',
+        userId: 'alice',
         createdAt: createdAt,
         draft: const SpotDraft(id: 's1'),
       ),
       UpdateSpotOperation(
         id: 'op2',
+        userId: 'alice',
         createdAt: createdAt,
         draft: const SpotDraft(id: 's1'),
       ),
       AddCommentOperation(
         id: 'op3',
+        userId: 'alice',
         createdAt: createdAt,
         spotId: 's1',
         commentId: 'c1',
@@ -36,18 +39,21 @@ void main() {
       ),
       DeleteCommentOperation(
         id: 'op4',
+        userId: 'alice',
         createdAt: createdAt,
         spotId: 's1',
         commentId: 'c1',
       ),
       SetRatingOperation(
         id: 'op5',
+        userId: 'alice',
         createdAt: createdAt,
         spotId: 's1',
         value: 4,
       ),
       SetFavoriteOperation(
         id: 'op6',
+        userId: 'alice',
         createdAt: createdAt,
         spotId: 's1',
         isFavorite: true,
@@ -67,6 +73,7 @@ void main() {
   test('attempts vaut 0 par défaut', () {
     final operation = SetFavoriteOperation(
       id: 'op',
+      userId: 'alice',
       createdAt: createdAt,
       spotId: 's1',
       isFavorite: false,
@@ -78,6 +85,7 @@ void main() {
   test('égalité par valeur', () {
     AddCommentOperation comment(String text) => AddCommentOperation(
       id: 'op',
+      userId: 'alice',
       createdAt: createdAt,
       spotId: 's1',
       commentId: 'c1',
@@ -89,12 +97,37 @@ void main() {
     expect(comment('a'), isNot(comment('b')));
   });
 
+  test('même action de deux comptes différents : pas égales', () {
+    SetRatingOperation rating(String userId) => SetRatingOperation(
+      id: 'op',
+      userId: userId,
+      createdAt: createdAt,
+      spotId: 's1',
+      value: 4,
+    );
+
+    expect(rating('alice'), rating('alice'));
+    expect(rating('alice'), isNot(rating('bob')));
+  });
+
   test('deux types différents ne sont jamais égaux', () {
     const draft = SpotDraft(id: 's1');
 
     expect(
-      CreateSpotOperation(id: 'op', createdAt: createdAt, draft: draft),
-      isNot(UpdateSpotOperation(id: 'op', createdAt: createdAt, draft: draft)),
+      CreateSpotOperation(
+        id: 'op',
+        userId: 'alice',
+        createdAt: createdAt,
+        draft: draft,
+      ),
+      isNot(
+        UpdateSpotOperation(
+          id: 'op',
+          userId: 'alice',
+          createdAt: createdAt,
+          draft: draft,
+        ),
+      ),
     );
   });
 
@@ -102,6 +135,7 @@ void main() {
     expect(
       () => SetRatingOperation(
         id: 'op',
+        userId: 'alice',
         createdAt: createdAt,
         spotId: 's1',
         value: 6,

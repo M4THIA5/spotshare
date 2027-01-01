@@ -32,6 +32,7 @@ CREATE TABLE cached_users (
 
 CREATE TABLE sync_queue (
   id          TEXT PRIMARY KEY,            -- uuid de l'opération
+  user_id     TEXT    NOT NULL,            -- auteur de l'action
   type        TEXT    NOT NULL,            -- createSpot | updateSpot | addComment | deleteComment | setRating | setFavorite
   payload     TEXT    NOT NULL,            -- JSON
   created_at  INTEGER NOT NULL,
@@ -55,6 +56,7 @@ Migrations : `onUpgrade` avec un `switch` sur la version ; chaque changement de 
 - Déclencheurs : passage hors-ligne → en ligne (`connectivity_plus`), retour de l'app au premier plan, après chaque nouvelle opération si en ligne.
 - Ordre : FIFO strict (un commentaire sur un spot créé hors-ligne passe après la création du spot).
 - **Idempotence** : identifiants (spot, commentaire, image) générés **côté client** avant mise en file. Rejouer = réécrire le même document / le même `public_id` (upload en `overwrite`) → aucun doublon. Notes et favoris sont des transactions qui relisent l'état courant : un rejeu ne compte jamais deux fois.
+- **Changement de compte** : seules les opérations du compte connecté sont rejouées (`next(userId)`) ; les autres attendent sa reconnexion. Les règles Firestore ne suffisent pas : elles ne connaissent que l'uid courant et accepteraient la note d'Alice au nom de Bob. Le `SyncService` (O2) vérifie aussi que le compte n'a pas changé pendant le cycle.
 - Reprise partielle : une image déjà envoyée a son `remote_url` renseigné et n'est pas renvoyée.
 - Échec : `NetworkFailure` → arrêt du cycle, nouvel essai au prochain déclencheur. Autre `Failure` → `attempts + 1` ; à 5 essais → `status = failed`, visible dans l'UI (réessayer / abandonner).
 - Un seul cycle de synchro à la fois (verrou en mémoire dans `SyncService`).

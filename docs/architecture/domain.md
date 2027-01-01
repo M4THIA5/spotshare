@@ -72,6 +72,7 @@ classDiagram
   class SyncOperation {
     <<sealed>>
     String id
+    String userId
     DateTime createdAt
     int attempts
   }

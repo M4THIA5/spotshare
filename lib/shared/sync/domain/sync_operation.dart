@@ -12,12 +12,17 @@ import '../../spot/domain/spot_draft.dart';
 sealed class SyncOperation {
   const SyncOperation({
     required this.id,
+    required this.userId,
     required this.createdAt,
     this.attempts = 0,
   });
 
   /// Identifiant de l'opération (clé de `sync_queue`).
   final String id;
+
+  /// Auteur de l'action. L'opération n'est rejouée que sous ce compte : sinon,
+  /// après un changement de compte, elle serait écrite au nom d'un autre.
+  final String userId;
 
   /// Date de mise en file : fixe l'ordre de rejeu.
   final DateTime createdAt;
@@ -30,6 +35,7 @@ sealed class SyncOperation {
 final class CreateSpotOperation extends SyncOperation {
   const CreateSpotOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.draft,
@@ -44,7 +50,7 @@ final class CreateSpotOperation extends SyncOperation {
       other.draft == draft;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, attempts, draft);
+  int get hashCode => Object.hash(id, userId, createdAt, attempts, draft);
 }
 
 /// Modification d'un spot existant par son auteur.
@@ -54,6 +60,7 @@ final class CreateSpotOperation extends SyncOperation {
 final class UpdateSpotOperation extends SyncOperation {
   const UpdateSpotOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.draft,
@@ -68,13 +75,14 @@ final class UpdateSpotOperation extends SyncOperation {
       other.draft == draft;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, attempts, draft);
+  int get hashCode => Object.hash(id, userId, createdAt, attempts, draft);
 }
 
 /// Ajout d'un commentaire.
 final class AddCommentOperation extends SyncOperation {
   const AddCommentOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.spotId,
@@ -96,13 +104,14 @@ final class AddCommentOperation extends SyncOperation {
 
   @override
   int get hashCode =>
-      Object.hash(id, createdAt, attempts, spotId, commentId, text);
+      Object.hash(id, userId, createdAt, attempts, spotId, commentId, text);
 }
 
 /// Suppression d'un commentaire.
 final class DeleteCommentOperation extends SyncOperation {
   const DeleteCommentOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.spotId,
@@ -120,13 +129,15 @@ final class DeleteCommentOperation extends SyncOperation {
       other.commentId == commentId;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, attempts, spotId, commentId);
+  int get hashCode =>
+      Object.hash(id, userId, createdAt, attempts, spotId, commentId);
 }
 
 /// Note de l'utilisateur courant sur un spot (crée ou remplace sa note).
 final class SetRatingOperation extends SyncOperation {
   const SetRatingOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.spotId,
@@ -146,7 +157,8 @@ final class SetRatingOperation extends SyncOperation {
       other.value == value;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, attempts, spotId, value);
+  int get hashCode =>
+      Object.hash(id, userId, createdAt, attempts, spotId, value);
 }
 
 /// Ajout ([isFavorite] `true`) ou retrait d'un favori.
@@ -156,6 +168,7 @@ final class SetRatingOperation extends SyncOperation {
 final class SetFavoriteOperation extends SyncOperation {
   const SetFavoriteOperation({
     required super.id,
+    required super.userId,
     required super.createdAt,
     super.attempts,
     required this.spotId,
@@ -173,8 +186,12 @@ final class SetFavoriteOperation extends SyncOperation {
       other.isFavorite == isFavorite;
 
   @override
-  int get hashCode => Object.hash(id, createdAt, attempts, spotId, isFavorite);
+  int get hashCode =>
+      Object.hash(id, userId, createdAt, attempts, spotId, isFavorite);
 }
 
 bool _sameBase(SyncOperation a, SyncOperation b) =>
-    a.id == b.id && a.createdAt == b.createdAt && a.attempts == b.attempts;
+    a.id == b.id &&
+    a.userId == b.userId &&
+    a.createdAt == b.createdAt &&
+    a.attempts == b.attempts;

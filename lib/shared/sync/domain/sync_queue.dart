@@ -4,13 +4,16 @@ import 'sync_operation.dart';
 /// `pending_media`, cf. `docs/architecture/offline.md`).
 ///
 /// Les repositories y enfilent leurs opérations ([enqueue]) ; seul le
-/// `SyncService` la dépile. Toute méthode qui échoue lève une `Failure`.
+/// `SyncService` la dépile. Les lectures ne portent que sur un compte : les
+/// opérations d'un autre compte attendent sa reconnexion.
+///
+/// Toute méthode qui échoue lève une `Failure`.
 abstract interface class SyncQueue {
   /// Ajoute [operation] en fin de file (statut `pending`).
   Future<void> enqueue(SyncOperation operation);
 
-  /// Plus ancienne opération `pending`, ou `null` si la file est vide.
-  Future<SyncOperation?> next();
+  /// Plus ancienne opération `pending` de [userId], ou `null` s'il n'y en a pas.
+  Future<SyncOperation?> next(String userId);
 
   /// Retire l'opération [operationId] après un rejeu réussi (ou un abandon).
   Future<void> remove(String operationId);
@@ -26,11 +29,11 @@ abstract interface class SyncQueue {
   /// Remet une opération `failed` en `pending`, essais remis à 0.
   Future<void> retry(String operationId);
 
-  /// Nombre d'opérations `pending` (badge « en attente »).
-  Stream<int> watchPendingCount();
+  /// Nombre d'opérations `pending` de [userId] (badge « en attente »).
+  Stream<int> watchPendingCount(String userId);
 
-  /// Opérations `failed`, de la plus ancienne à la plus récente.
-  Stream<List<SyncOperation>> watchFailed();
+  /// Opérations `failed` de [userId], de la plus ancienne à la plus récente.
+  Stream<List<SyncOperation>> watchFailed(String userId);
 
   /// Mémorise l'URL de l'image [imageId] une fois envoyée, pour ne pas la
   /// renvoyer si l'opération [operationId] est rejouée (reprise partielle).
