@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/loading_view.dart';
 import 'package:spotshare/features/feed/presentation/map/map_page.dart';
 import 'package:spotshare/features/feed/presentation/map/map_providers.dart';
@@ -28,9 +29,11 @@ void main() {
     Future<GeoPosition>? position,
     // Fabrique : Riverpod ré-écoute le flux à chaque relance automatique.
     Stream<List<Spot>> Function()? nearby,
+    ThemeMode themeMode = ThemeMode.light,
   }) async {
     await tester.pumpApp(
       const MapPage(),
+      themeMode: themeMode,
       overrides: [
         userPositionProvider.overrideWith(
           (ref) => position ?? Future.value(here),
@@ -69,6 +72,21 @@ void main() {
     expect(find.text('Voir la fiche'), findsOneWidget);
   });
 
+  testWidgets('thème sombre, tablette : aperçu sans débordement', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 1200);
+    addTearDown(tester.view.reset);
+    await pumpMap(tester, themeMode: ThemeMode.dark);
+
+    await tester.tap(find.byKey(const ValueKey('marker-2')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voir la fiche'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('message si aucun spot dans le rayon', (tester) async {
     await pumpMap(tester, nearby: () => Stream.value(const []));
 
@@ -85,5 +103,23 @@ void main() {
     await pumpMap(tester);
 
     expect(find.text('© contributeurs OpenStreetMap'), findsOneWidget);
+  });
+
+  testWidgets('attribution : petit téléphone, thème sombre', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.reset);
+    await pumpMap(tester, themeMode: ThemeMode.dark);
+
+    final background = tester.widget<ColoredBox>(
+      find
+          .ancestor(
+            of: find.text('© contributeurs OpenStreetMap'),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(background.color, AppTheme.dark.colorScheme.surface);
+    expect(tester.takeException(), isNull);
   });
 }

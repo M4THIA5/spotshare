@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/theme/spacing.dart';
 import '../../../../../shared/spot/domain/geo_position.dart';
 import '../../../../../shared/spot/domain/spot.dart';
 import '../../../domain/search_radius.dart';
@@ -71,7 +72,7 @@ class SpotsMap extends StatelessWidget {
             builder: (context, markers) => _ClusterBadge(count: markers.length),
           ),
         ),
-        SimpleAttributionWidget(source: Text(context.l10n.mapAttribution)),
+        const _OsmAttribution(),
       ],
     );
   }
@@ -82,6 +83,34 @@ class SpotsMap extends StatelessWidget {
     SearchRadius.km5 => 12,
     SearchRadius.km20 => 10,
   };
+}
+
+/// Attribution obligatoire des tuiles OSM.
+///
+/// Remplace `SimpleAttributionWidget` de `flutter_map`, qui lit le thème de
+/// `flutter/material` (et non `material_ui`) et déborde sur petit écran.
+class _OsmAttribution extends StatelessWidget {
+  const _OsmAttribution();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.bottomRight,
+        child: ColoredBox(
+          color: theme.colorScheme.surface,
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.xs),
+            child: Text(
+              context.l10n.mapAttribution,
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _SpotMarker extends StatelessWidget {
