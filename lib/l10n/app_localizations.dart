@@ -145,6 +145,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue'**
   String get errorUnknown;
+
+  /// Onglet 1 : feed vertical.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fil'**
+  String get tabFeed;
+
+  /// Onglet 2 : vue carte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get tabMap;
+
+  /// Onglet 3 : mes spots et mes favoris.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes spots'**
+  String get tabDashboard;
+
+  /// Titre de la page affichée pour une route inconnue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page introuvable'**
+  String get pageNotFound;
+
+  /// Bouton de la page introuvable, vers le feed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get backToHome;
 }
 
 class _AppLocalizationsDelegate

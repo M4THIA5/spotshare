@@ -31,13 +31,13 @@ lib/
   core/
     config/env.dart            # lecture des --dart-define
     error/failure.dart         # sealed Failure
-    firebase/firebase_providers.dart   # firestoreProvider, firebaseAuthProvider
+    firebase/                  # firestoreProvider, firebaseAuthProvider, connectFirebaseEmulators, erreurs Firestore → Failure
     api/api_client.dart        # client HTTP du Worker (ajoute l'ID token)
     database/local_database.dart       # ouverture sqflite + migrations
     network/connectivity_provider.dart
     preferences/shared_preferences_provider.dart   # surchargé dans main
     l10n/                      # extension context.l10n, LocaleNotifier
-    routing/app_router.dart    # go_router + redirections
+    routing/                   # app_router (go_router + redirections), AppRoutes, AppShell
     theme/                     # AppTheme, Spacing, Breakpoints, ThemeModeNotifier
     widgets/                   # ErrorView, LoadingView, composants partagés
   shared/                      # modèle métier partagé par plusieurs features

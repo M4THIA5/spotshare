@@ -32,4 +32,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Something went wrong';
+
+  @override
+  String get tabFeed => 'Feed';
+
+  @override
+  String get tabMap => 'Map';
+
+  @override
+  String get tabDashboard => 'My spots';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get backToHome => 'Back to home';
 }

@@ -293,6 +293,8 @@ Non modifiable. Suppression : auteur du commentaire, auteur du spot (modération
 
 Principes : refus par défaut ; lecture réservée aux utilisateurs connectés ; chaque écriture vérifie l'identité, la liste **exacte** des champs, les types et les bornes ; un compteur ne peut bouger que si le document compté (note ou favori **de l'appelant**) change dans la même écriture — vérifié avec `get()` (état avant) et `getAfter()` (état après).
 
+> **État actuel** : `firestore.rules` v1 refuse tout. Le contenu ci-dessous est la cible : chaque tâche y ajoute les règles de sa collection **avec leurs tests** (`users` : AU3, `spots` : ED7, `favorites` : SO1, `comments` : SO2, `ratings` : SO3, admin : SO6).
+
 ```
 rules_version = '2';
 
@@ -725,7 +727,7 @@ Vitest + `@cloudflare/vitest-pool-workers` (`backend/worker/test/`) :
 - `/.well-known/assetlinks.json` : package Android + empreintes SHA-256 des certificats de signature (debug **et** release).
 - `/.well-known/apple-app-site-association` : `appID` (`<TeamID>.<bundleId>`) et chemin `/spots/*` ; servi avec `Content-Type: application/json`.
 
-Extrait de `firebase.json` :
+Extrait de `firebase.json` (`hosting` et son émulateur sont ajoutés par SO5, avec le dossier `hosting/public`) :
 
 ```json
 {
@@ -739,8 +741,8 @@ Extrait de `firebase.json` :
     }]
   },
   "emulators": {
-    "auth": { "port": 9099 },
-    "firestore": { "port": 8080 },
+    "auth": { "host": "0.0.0.0", "port": 9099 },
+    "firestore": { "host": "0.0.0.0", "port": 8080 },
     "hosting": { "port": 5000 },
     "ui": { "enabled": true, "port": 4000 }
   }
@@ -770,7 +772,7 @@ cd backend/worker && npm ci && npm run dev
 flutter run --dart-define-from-file=.env     # USE_FIREBASE_EMULATOR=true, API_BASE_URL=http://<ip>:8787
 
 # Tests backend
-cd backend/rules-tests && npm test           # firebase emulators:exec --only firestore "vitest run"
+cd backend/rules-tests && npm ci && npm test # firebase emulators:exec --only firestore "vitest run" (firebase-tools + Java 21)
 cd backend/worker && npm test
 
 # Déploiement
@@ -781,7 +783,7 @@ cd backend/worker && npx wrangler deploy
 cd backend/scripts && GOOGLE_APPLICATION_CREDENTIALS=/chemin/hors-depot/sa.json npx tsx set-admin.ts <uid>
 ```
 
-Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
+Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). Auth et Firestore écoutent donc sur toutes les interfaces (`host: 0.0.0.0` dans `firebase.json`) : ils sont joignables par tout le réseau local, à lancer seulement sur un réseau de confiance et avec des données de test. En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
 
 ## 11. Faire évoluer le modèle
 

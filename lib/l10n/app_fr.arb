@@ -15,5 +15,15 @@
   "errorValidation": "Données invalides",
   "@errorValidation": { "description": "ValidationFailure : message générique (le détail s'affiche sous le champ)." },
   "errorUnknown": "Une erreur est survenue",
-  "@errorUnknown": { "description": "UnknownFailure : toute autre erreur." }
+  "@errorUnknown": { "description": "UnknownFailure : toute autre erreur." },
+  "tabFeed": "Fil",
+  "@tabFeed": { "description": "Onglet 1 : feed vertical." },
+  "tabMap": "Carte",
+  "@tabMap": { "description": "Onglet 2 : vue carte." },
+  "tabDashboard": "Mes spots",
+  "@tabDashboard": { "description": "Onglet 3 : mes spots et mes favoris." },
+  "pageNotFound": "Page introuvable",
+  "@pageNotFound": { "description": "Titre de la page affichée pour une route inconnue." },
+  "backToHome": "Retour à l'accueil",
+  "@backToHome": { "description": "Bouton de la page introuvable, vers le feed." }
 }
