@@ -741,8 +741,8 @@ Extrait de `firebase.json` (`hosting` et son émulateur sont ajoutés par SO5, a
     }]
   },
   "emulators": {
-    "auth": { "port": 9099 },
-    "firestore": { "port": 8080 },
+    "auth": { "host": "0.0.0.0", "port": 9099 },
+    "firestore": { "host": "0.0.0.0", "port": 8080 },
     "hosting": { "port": 5000 },
     "ui": { "enabled": true, "port": 4000 }
   }
@@ -783,7 +783,7 @@ cd backend/worker && npx wrangler deploy
 cd backend/scripts && GOOGLE_APPLICATION_CREDENTIALS=/chemin/hors-depot/sa.json npx tsx set-admin.ts <uid>
 ```
 
-Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
+Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). Auth et Firestore écoutent donc sur toutes les interfaces (`host: 0.0.0.0` dans `firebase.json`) : ils sont joignables par tout le réseau local, à lancer seulement sur un réseau de confiance et avec des données de test. En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
 
 ## 11. Faire évoluer le modèle
 
