@@ -82,4 +82,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
     return '$ratingString / 5';
   }
+
+  @override
+  String get tabFeed => 'Fil';
+
+  @override
+  String get tabMap => 'Carte';
+
+  @override
+  String get tabDashboard => 'Mes spots';
+
+  @override
+  String get pageNotFound => 'Page introuvable';
+
+  @override
+  String get backToHome => 'Retour à l\'accueil';
 }

@@ -20,5 +20,10 @@
   "mapOpenSpot": "View spot",
   "mapClosePreview": "Close preview",
   "mapAttribution": "© OpenStreetMap contributors",
-  "ratingAverage": "{rating} / 5"
+  "ratingAverage": "{rating} / 5",
+  "tabFeed": "Feed",
+  "tabMap": "Map",
+  "tabDashboard": "My spots",
+  "pageNotFound": "Page not found",
+  "backToHome": "Back to home"
 }
