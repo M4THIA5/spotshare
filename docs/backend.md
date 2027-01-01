@@ -713,6 +713,8 @@ Future<Map<String, Object?>> post(String path, Map<String, Object?> body) async 
 }
 ```
 
+Erreur lors de l'obtention du jeton : `network-request-failed` → `NetworkFailure`, autre `FirebaseAuthException` → `PermissionFailure`. Réponse 200 qui n'est pas un objet JSON → `UnknownFailure`.
+
 ### 7.6 Tests
 
 Vitest + `@cloudflare/vitest-plugin` (ex-`vitest-pool-workers`, renommé) dans le runtime Workers (`backend/worker/test/`, `npm test`). Les jetons de test sont signés par une paire de clés générée dans `test/tokens.ts` : aucun appel aux clés de Google.
@@ -786,7 +788,7 @@ cd backend/worker && npx wrangler deploy
 cd backend/scripts && GOOGLE_APPLICATION_CREDENTIALS=/chemin/hors-depot/sa.json npx tsx set-admin.ts <uid>
 ```
 
-Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). Auth et Firestore écoutent donc sur toutes les interfaces (`host: 0.0.0.0` dans `firebase.json`) : ils sont joignables par tout le réseau local, à lancer seulement sur un réseau de confiance et avec des données de test. En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
+Depuis un émulateur Android, l'hôte de la machine est `10.0.2.2` ; depuis un appareil physique, l'IP locale de la machine (`EMULATOR_HOST`). Auth et Firestore écoutent donc sur toutes les interfaces (`host: 0.0.0.0` dans `firebase.json`) : ils sont joignables par tout le réseau local, à lancer seulement sur un réseau de confiance et avec des données de test. Le Worker local, lui, n'écoute que sur la machine ; pour un appareil physique : `npm run dev -- --ip 0.0.0.0`, avec la même prudence (`AUTH_EMULATOR=true` accepte des jetons non signés, donc n'importe quelle identité). En démo, utiliser les services **déployés** (aucune dépendance au réseau local).
 
 ## 11. Faire évoluer le modèle
 
