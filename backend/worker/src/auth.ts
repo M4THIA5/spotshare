@@ -29,18 +29,31 @@ export async function requireUid(request: Request, env: Env, keys: JWTVerifyGetK
 
 async function verifyToken(token: string, env: Env, keys: JWTVerifyGetKey): Promise<JWTPayload> {
   try {
-    const { payload } = await jwtVerify(token, keys, {
+    const { payload } = await jwtVerify(token, orUnavailable(keys), {
       issuer: `https://securetoken.google.com/${env.FIREBASE_PROJECT_ID}`,
       audience: env.FIREBASE_PROJECT_ID,
       algorithms: ['RS256'],
     });
     return payload;
   } catch (error) {
-    // Clés de Google injoignables : ce n'est pas la faute du jeton.
-    if (error instanceof errors.JWKSTimeout) throw new HttpError('unavailable');
     if (error instanceof errors.JOSEError) throw new HttpError('unauthenticated');
     throw error;
   }
+}
+
+/**
+ * Clés de Google injoignables (réseau, délai, réponse invalide) : 502, car ce
+ * n'est pas la faute du jeton. Une clé absente du jeu reste une erreur du jeton.
+ */
+function orUnavailable(keys: JWTVerifyGetKey): JWTVerifyGetKey {
+  return async (header, token) => {
+    try {
+      return await keys(header, token);
+    } catch (error) {
+      if (error instanceof errors.JWKSNoMatchingKey) throw error;
+      throw new HttpError('unavailable');
+    }
+  };
 }
 
 /**

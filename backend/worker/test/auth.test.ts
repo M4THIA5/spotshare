@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { createRemoteJWKSet, customFetch } from 'jose';
 import { describe, expect, it } from 'vitest';
 
 import { requireUid } from '../src/auth';
@@ -71,6 +72,21 @@ describe('requireUid', () => {
     const token = await signToken({ sub: '' });
 
     expect(await errorCode(requestWith(token))).toBe('unauthenticated');
+  });
+
+  it.each([
+    ['réponse 503', async () => new Response('', { status: 503 })],
+    ['réponse illisible', async () => new Response('<html>')],
+    [
+      'réseau coupé',
+      async () => {
+        throw new TypeError('network error');
+      },
+    ],
+  ])('clés de Google injoignables (%s) : 502 et non 401', async (_, fetchKeys) => {
+    const keys = createRemoteJWKSet(new URL('https://keys.test'), { [customFetch]: fetchKeys });
+
+    await expect(requireUid(requestWith(await signToken()), env, keys)).rejects.toMatchObject({ code: 'unavailable' });
   });
 
   describe('AUTH_EMULATOR = "true"', () => {
