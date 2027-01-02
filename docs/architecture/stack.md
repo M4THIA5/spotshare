@@ -22,7 +22,7 @@ Versions exactes : `pubspec.yaml` / `pubspec.lock`.
 | Annotation | `CustomPainter` maison | ~150 lignes, entièrement explicable, aucune dépendance | packages de dessin (boîte noire en soutenance) |
 | Géolocalisation | `geolocator` | Position GPS + permissions | `location` |
 | Carte | `flutter_map` + `latlong2` | Tuiles OSM **sans clé** → rien à masquer côté client, gratuit | `google_maps_flutter` (clé dans l'app, compte de facturation GCP) |
-| Clustering | `flutter_map_marker_cluster` | Clustering natif pour `flutter_map` | Clustering maison |
+| Clustering | `flutter_map_marker_cluster` | Clustering natif pour `flutter_map` (impose `flutter_map < 8.4` : la 8.4 ajoute `Marker.useDimensionsInMeters`, que `MarkerNode` 8.2.2 n'implémente pas) | Clustering maison |
 | Proximité | `geoflutterfire_plus` | Requêtes par rayon via geohash sur Firestore | Filtrage côté client de tous les spots |
 | Géocodage | Geoapify (via le Worker) | Offre gratuite sans carte (3 000 crédits/jour), autocomplétion + inverse | Google Geocoding (facturation GCP), Nominatim (pas d'autocomplétion autorisée) |
 | Partage | `share_plus` | Share sheet natif | — |

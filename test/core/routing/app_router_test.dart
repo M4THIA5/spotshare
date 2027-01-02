@@ -6,9 +6,14 @@ import 'package:spotshare/core/l10n/l10n.dart';
 import 'package:spotshare/core/routing/app_router.dart';
 import 'package:spotshare/core/routing/app_routes.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/features/feed/presentation/map/map_page.dart';
+import 'package:spotshare/features/feed/presentation/map/map_providers.dart';
+
+import '../../helpers/spot_fixture.dart';
 
 const _phone = Size(400, 800);
 const _tablet = Size(900, 1200);
+const _here = (latitude: 48.8566, longitude: 2.3522);
 
 /// Monte l'app avec le vrai routeur, ouvert sur [location].
 Future<GoRouter> _pumpRouter(
@@ -21,20 +26,30 @@ Future<GoRouter> _pumpRouter(
   _resize(tester, size);
   addTearDown(tester.view.reset);
 
-  final container = ProviderContainer.test();
+  final container = ProviderContainer.test(
+    overrides: [
+      userPositionProvider.overrideWith((ref) => _here),
+      nearbySpotsProvider.overrideWith(
+        (ref) => Stream.value([spotFixture(id: 'abc', position: _here)]),
+      ),
+    ],
+  );
   final router = container.read(routerProvider)..go(location);
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      locale: locale,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -46,8 +61,11 @@ void _resize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
 }
 
-/// Une page vide affiche son chemin dans son `AppBar`.
-Finder _page(String path) => find.widgetWithText(AppBar, path);
+/// La carte est branchée ; une page vide affiche son chemin dans son `AppBar`.
+Finder _page(String path) => switch (path) {
+  AppRoutes.map => find.byType(MapPage),
+  _ => find.widgetWithText(AppBar, path),
+};
 
 void main() {
   group('routes', () {
@@ -90,6 +108,22 @@ void main() {
       );
 
       expect(router.state.pathParameters['id'], 'abc');
+    });
+
+    testWidgets('carte : aperçu d’un marqueur → fiche, puis retour', (
+      tester,
+    ) async {
+      final router = await _pumpRouter(tester, location: AppRoutes.map);
+
+      await tester.tap(find.byKey(const ValueKey('marker-abc')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Voir la fiche'));
+      await tester.pumpAndSettle();
+      expect(_page(AppRoutes.spotDetail('abc')), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(_page(AppRoutes.map), findsOneWidget);
     });
 
     testWidgets('chemin inconnu : page introuvable, retour à l’accueil', (

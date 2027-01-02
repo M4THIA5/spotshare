@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SpotShare uses your location to show nearby spots and to place the spots you publish.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Spotshare</string>
 	<key>CFBundleExecutable</key>

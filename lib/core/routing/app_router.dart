@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/feed/presentation/map/map_page.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'not_found_page.dart';
@@ -39,7 +40,14 @@ final _tabs = StatefulShellRoute.indexedStack(
       AppShell(navigationShell: navigationShell),
   branches: [
     StatefulShellBranch(routes: [_page(AppRoutes.feed)]),
-    StatefulShellBranch(routes: [_page(AppRoutes.map)]),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.map,
+          builder: (context, state) => const MapPage(),
+        ),
+      ],
+    ),
     StatefulShellBranch(routes: [_page(AppRoutes.dashboard)]),
   ],
 );
